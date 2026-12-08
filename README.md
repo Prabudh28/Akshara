@@ -93,8 +93,8 @@ The recorder also checks each recording against the scoring rules, so every refe
 ## Run it locally
 
 ```bash
-git clone https://github.com/<your-username>/akshara.git
-cd akshara/app
+git clone https://github.com/Prabudh28/Akshara.git
+cd Akshara/app
 python -m http.server 8000
 # open http://localhost:8000
 ```
