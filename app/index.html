@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff4dc">
+<title>Akshara · ಅಕ್ಷರ</title>
+<meta name="author" content="PR">
+<meta name="description" content="Free handwriting practice for kids: trace and write Kannada and English letters with a finger on a phone or tablet.">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:image" content="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Tamma+2:wght@500;700&family=Noto+Sans+Kannada:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fff4dc; --card: #ffffff; --ink: #2d2a32; --muted: #7a7184;
+    --accent: #e8590c; --accent2: #2b8a3e; --sky: #1c7ed6; --track: #ffe3b3;
+    --guide: #f2b25c; --radius: 20px;
+    --ui: "Baloo Tamma 2", "Noto Sans Kannada", "Nirmala UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--ui); }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 14px 14px 28px; min-height: 100%; }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .logo { width: 48px; height: 48px; border-radius: 12px; display: block;
+          box-shadow: 0 2px 0 #00000014; }
+  h1 { font-size: 22px; margin: 0; line-height: 1.1; }
+  h1 small { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
+  .spacer { flex: 1; }
+  .pill { background: var(--card); border-radius: 999px; padding: 8px 14px; font-weight: 700;
+          box-shadow: 0 2px 0 #00000014; }
+  .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none; }
+  .tab { white-space: nowrap; background: var(--card); border-radius: 999px; padding: 8px 14px;
+         font-weight: 700; box-shadow: 0 2px 0 #00000014; }
+  .tab.on { background: var(--ink); color: #fff; }
+  .bases { padding-top: 0; }
+  .bases .tab { font-family: "Noto Sans Kannada", "Nirmala UI", sans-serif; font-size: 18px;
+                padding: 4px 12px; border-radius: 12px; }
+  .bases .tab.on { background: var(--accent); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px; }
+  .tile { background: var(--card); border-radius: 16px; aspect-ratio: 1; display: grid;
+          place-items: center; position: relative; box-shadow: 0 3px 0 #0000001a; }
+  .tile .ch { font-family: "Noto Sans Kannada", "Nirmala UI", sans-serif; font-size: 32px; line-height: 1; }
+  .tile .st { position: absolute; bottom: 5px; font-size: 11px; letter-spacing: -1px; }
+  .tile:active { transform: translateY(2px); box-shadow: 0 1px 0 #0000001a; }
+  .hidden { display: none !important; }
+
+  .top { display: flex; align-items: center; gap: 10px; }
+  .iconbtn { width: 46px; height: 46px; border-radius: 14px; background: var(--card);
+             display: grid; place-items: center; font-size: 22px; box-shadow: 0 2px 0 #00000014; }
+  .info { flex: 1; background: var(--card); border-radius: 14px; padding: 6px 12px; min-height: 46px;
+          display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 0 #00000014; }
+  .info .big { font-family: "Noto Sans Kannada", "Nirmala UI", sans-serif; font-size: 28px; }
+  .info .sub { font-size: 13px; color: var(--muted); line-height: 1.2; }
+  .info .word { font-size: 16px; color: var(--ink); font-weight: 700; }
+  .boardbox { position: relative; margin: 12px auto 0; width: min(100%, 440px); aspect-ratio: 1; }
+  canvas#board { width: 100%; height: 100%; display: block; border-radius: var(--radius);
+                 background: var(--card); touch-action: none; box-shadow: 0 4px 0 #0000001a; }
+  canvas#fx, canvas#guide { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .modes { display: flex; background: var(--card); border-radius: 14px; padding: 4px; margin: 12px auto 0;
+           width: min(100%, 440px); box-shadow: 0 2px 0 #00000014; }
+  .mode { flex: 1; padding: 10px; border-radius: 10px; background: transparent; font-weight: 700; }
+  .mode.on { background: var(--sky); color: #fff; }
+  .stars { text-align: center; font-size: 34px; height: 44px; margin-top: 8px; letter-spacing: 4px; }
+  .stars .off { filter: grayscale(1); opacity: .3; }
+  .msg { text-align: center; min-height: 24px; font-weight: 700; color: var(--accent2); }
+  .msg.bad { color: var(--accent); }
+  .actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px auto 0;
+             width: min(100%, 440px); }
+  .act { background: var(--card); border-radius: 14px; padding: 8px 4px; font-weight: 700; font-size: 13px;
+         box-shadow: 0 3px 0 #0000001a; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .act span { font-size: 20px; }
+  .act.go { background: var(--accent2); color: #fff; }
+  .act.next { background: var(--accent); color: #fff; }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink);
+           color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; max-width: 90vw;
+           opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; }
+  .foot.credit { margin-top: 4px; opacity: .8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Home -->
+  <section id="home">
+    <header>
+      <img class="logo" src="logo.png" alt="" width="48" height="48">
+      <h1>ಅಕ್ಷರ<small data-t="tagline"></small></h1>
+      <div class="spacer"></div>
+      <button class="pill" id="langBtn" aria-label="Switch language">EN</button>
+    </header>
+    <nav class="tabs" id="tabs"></nav>
+    <nav class="tabs bases hidden" id="bases" aria-label="Consonant"></nav>
+    <div class="grid" id="grid"></div>
+    <p class="foot" data-t="foot"></p>
+    <p class="foot credit">Made by PR · 2026</p>
+  </section>
+
+  <!-- Practice -->
+  <section id="practice" class="hidden">
+    <div class="top">
+      <button class="iconbtn" id="back" aria-label="Back">←</button>
+      <div class="info">
+        <div class="big" id="curCh"></div>
+        <div>
+          <div class="sub" id="curRoman"></div>
+          <div class="word" id="curWord"></div>
+        </div>
+      </div>
+      <button class="iconbtn" id="speak" aria-label="Say it">🔊</button>
+    </div>
+    <div class="boardbox">
+      <canvas id="board"></canvas>
+      <canvas id="guide"></canvas>
+      <canvas id="fx"></canvas>
+    </div>
+    <div class="modes">
+      <button class="mode on" data-mode="trace" data-t="trace"></button>
+      <button class="mode" data-mode="write" data-t="write"></button>
+    </div>
+    <div class="stars" id="stars"></div>
+    <div class="msg" id="msg"></div>
+    <div class="actions">
+      <button class="act" id="show"><span>👆</span><b data-t="show"></b></button>
+      <button class="act" id="clear"><span>↺</span><b data-t="again"></b></button>
+      <button class="act go" id="check"><span>✓</span><b data-t="check"></b></button>
+      <button class="act next" id="next"><span>→</span><b data-t="next"></b></button>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------- Content ----------
+  // [vowel sign, full vowel, romanised vowel]
+  const SIGNS = [
+    ["", "ಅ", "a"], ["ಾ", "ಆ", "ā"], ["ಿ", "ಇ", "i"], ["ೀ", "ಈ", "ī"], ["ು", "ಉ", "u"],
+    ["ೂ", "ಊ", "ū"], ["ೃ", "ಋ", "ṛ"], ["ೆ", "ಎ", "e"], ["ೇ", "ಏ", "ē"], ["ೈ", "ಐ", "ai"],
+    ["ೊ", "ಒ", "o"], ["ೋ", "ಓ", "ō"], ["ೌ", "ಔ", "au"], ["ಂ", "ಅಂ", "aṁ"], ["ಃ", "ಅಃ", "aḥ"]
+  ];
+
+  // [character, romanisation, example word, meaning, emoji]
+  const SETS = [
+    { id: "svara", kn: "ಸ್ವರಗಳು", en: "Vowels", lang: "kn", items: [
+      ["ಅ","a","ಅಮ್ಮ","mother","👩"], ["ಆ","ā","ಆನೆ","elephant","🐘"], ["ಇ","i","ಇಲಿ","mouse","🐭"],
+      ["ಈ","ī","ಈಜು","swim","🏊"], ["ಉ","u","ಉಪ್ಪು","salt","🧂"], ["ಊ","ū","ಊಟ","meal","🍛"],
+      ["ಋ","ṛ","ಋಷಿ","sage","🧘"], ["ಎ","e","ಎಲೆ","leaf","🍃"], ["ಏ","ē","ಏಣಿ","ladder","🪜"],
+      ["ಐ","ai","ಐದು","five","🖐️"], ["ಒ","o","ಒಂಟೆ","camel","🐫"], ["ಓ","ō","ಓದು","read","📖"],
+      ["ಔ","au","ಔಷಧ","medicine","💊"], ["ಅಂ","aṁ","ಅಂಗಡಿ","shop","🏪"], ["ಅಃ","aḥ","",""," "]
+    ]},
+    { id: "vyanjana", kn: "ವ್ಯಂಜನಗಳು", en: "Consonants", lang: "kn", items: [
+      ["ಕ","ka","ಕಮಲ","lotus","🪷"], ["ಖ","kha","ಖಡ್ಗ","sword","🗡️"], ["ಗ","ga","ಗಡಿಯಾರ","clock","🕰️"],
+      ["ಘ","gha","ಘಂಟೆ","bell","🔔"], ["ಙ","ṅa","","",""],
+      ["ಚ","ca","ಚಮಚ","spoon","🥄"], ["ಛ","cha","ಛತ್ರಿ","umbrella","☂️"], ["ಜ","ja","ಜಿಂಕೆ","deer","🦌"],
+      ["ಝ","jha","ಝರಿ","stream","🏞️"], ["ಞ","ña","","",""],
+      ["ಟ","ṭa","ಟಗರು","ram","🐏"], ["ಠ","ṭha","","",""], ["ಡ","ḍa","ಡಬ್ಬ","box","📦"],
+      ["ಢ","ḍha","ಢಕ್ಕೆ","drum","🥁"], ["ಣ","ṇa","","",""],
+      ["ತ","ta","ತರಕಾರಿ","vegetables","🥕"], ["ಥ","tha","","",""], ["ದ","da","ದೀಪ","lamp","🪔"],
+      ["ಧ","dha","ಧ್ವಜ","flag","🚩"], ["ನ","na","ನವಿಲು","peacock","🦚"],
+      ["ಪ","pa","ಪುಸ್ತಕ","book","📚"], ["ಫ","pha","ಫಲ","fruit","🍎"], ["ಬ","ba","ಬಸ್ಸು","bus","🚌"],
+      ["ಭ","bha","ಭೂಮಿ","earth","🌍"], ["ಮ","ma","ಮರ","tree","🌳"],
+      ["ಯ","ya","ಯಂತ್ರ","machine","⚙️"], ["ರ","ra","ರೈಲು","train","🚂"], ["ಲ","la","ಲಡ್ಡು","laddu","🟠"],
+      ["ವ","va","ವೀಣೆ","veena","🎶"], ["ಶ","śa","ಶಂಖ","conch","🐚"], ["ಷ","ṣa","ಷಟ್ಕೋನ","hexagon","⬡"],
+      ["ಸ","sa","ಸೂರ್ಯ","sun","☀️"], ["ಹ","ha","ಹಸು","cow","🐄"], ["ಳ","ḷa","","",""]
+    ]},
+    // Consonant + vowel sign (ಕಾಗುಣಿತ). Items are built for the consonant picked
+    // in the second tab row; "word" shows how the form is made, e.g. ಕ + ಆ.
+    { id: "kagunita", kn: "ಕಾಗುಣಿತ", en: "ಕಾ ಕಿ ಕು", lang: "kn", sayLetterOnly: true,
+      get items() {
+        const base = SETS[1].items[state.base] || SETS[1].items[0];
+        const stem = base[1].replace(/a$/, "");
+        return SIGNS.map(([sign, vowel, vr]) =>
+          [base[0] + sign, stem + vr, sign ? `${base[0]} + ${vowel}` : "", "", ""]);
+      }
+    },
+    { id: "ankigalu", kn: "ಅಂಕಿಗಳು", en: "೧೨೩", lang: "kn", items:
+      ["೦","೧","೨","೩","೪","೫","೬","೭","೮","೯"].map((c, i) =>
+        [c, String(i), ["ಸೊನ್ನೆ","ಒಂದು","ಎರಡು","ಮೂರು","ನಾಲ್ಕು","ಐದು","ಆರು","ಏಳು","ಎಂಟು","ಒಂಬತ್ತು"][i], String(i), ""])
+    },
+    { id: "numbers", kn: "123", en: "123", lang: "en", items:
+      "Zero One Two Three Four Five Six Seven Eight Nine".split(" ").map((w, i) =>
+        [String(i), String(i), w, "", ""])
+    },
+    { id: "ABC", kn: "ABC", en: "ABC", lang: "en", items:
+      "Apple Ball Cat Dog Egg Fish Goat Hat Ice Jam Kite Lion Moon Nest Owl Pen Queen Rose Sun Tree Umbrella Van Water Box Yak Zebra"
+        .split(" ").map(w => [w[0], w[0], w, "", ""])
+    },
+    { id: "abc", kn: "abc", en: "abc", lang: "en", items:
+      "apple ball cat dog egg fish goat hat ice jam kite lion moon nest owl pen queen rose sun tree umbrella van water box yak zebra"
+        .split(" ").map((w, i) => ["abcdefghijklmnopqrstuvwxyz"[i], "abcdefghijklmnopqrstuvwxyz"[i], w, "", ""])
+    }
+  ];
+
+  const UI = {
+    kn: { tagline: "ಅಕ್ಷರ ಬರೆಯೋಣ!", trace: "✏️ ಗೆರೆ ಹಾಕು", write: "⭐ ಬರೆ", show: "ತೋರಿಸು", again: "ಮತ್ತೆ",
+          check: "ಸರಿನಾ?", next: "ಮುಂದೆ", foot: "ಪ್ರಗತಿ ಈ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತದೆ.",
+          s3: "ಅದ್ಭುತ! 🎉", s2: "ತುಂಬಾ ಚೆನ್ನಾಗಿದೆ!", s1: "ಚೆನ್ನಾಗಿದೆ! ಇನ್ನೊಮ್ಮೆ?", s0: "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸು 💪",
+          empty: "ಮೊದಲು ಬರೆ!", nowWrite: "ಈಗ ⭐ ಬರೆ ಪ್ರಯತ್ನಿಸು", noVoice: "ಈ ಸಾಧನದಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ",
+          scribble: "ಗೀಚಬೇಡ, ನಿಧಾನವಾಗಿ ಗೆರೆಯ ಮೇಲೆ ಬರೆ", offtrack: "ಚುಕ್ಕೆ ಗೆರೆಯ ಮೇಲೆಯೇ ಇರು",
+          incomplete: "ಇಡೀ ಅಕ್ಷರವನ್ನು ಬರೆ", offshape: "ಅಕ್ಷರದ ಆಕಾರ ನೋಡಿ ಬರೆ 👀",
+          lift: "ಬೆರಳು ಎತ್ತಬೇಡ, ಒಂದೇ ಸಲ ಬರೆ ☝️", liftN: "ಪೆನ್ಸಿಲ್ ತೋರಿಸಿದಂತೆ {n} ಗೆರೆಗಳಲ್ಲಿ ಬರೆ" },
+    en: { tagline: "Let's write letters!", trace: "✏️ Trace", write: "⭐ Write", show: "Show me", again: "Again",
+          check: "Check", next: "Next", foot: "Progress stays on this device.",
+          s3: "Amazing! 🎉", s2: "Great job!", s1: "Good! Try once more?", s0: "Try again 💪",
+          empty: "Draw first!", nowWrite: "Now try ⭐ Write", noVoice: "No Kannada voice on this device",
+          scribble: "No scribbling, go slowly along the line", offtrack: "Stay on the dotted line",
+          incomplete: "Finish the whole letter", offshape: "Look at the letter's shape 👀",
+          lift: "Don't lift your finger, write it in one go ☝️", liftN: "Write it in {n} strokes, like the pencil" }
+  };
+
+  // ---------- State ----------
+  const STORE = "akshara-aata.v1"; // old key kept so saved stars survive the rename
+  const saved = (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } })();
+  const state = { ui: saved.ui || "kn", best: saved.best || {}, set: 0, idx: 0, base: 0, mode: "trace",
+                  strokes: [], drawing: null, peekUntil: 0 };
+  const persist = () => { try { localStorage.setItem(STORE, JSON.stringify({ ui: state.ui, best: state.best })); } catch {} };
+  const keyOf = (s, ch) => SETS[s].id + ":" + ch;
+
+  const $ = id => document.getElementById(id);
+  const t = k => UI[state.ui][k];
+  const GLYPH_FONT = (set) => SETS[set].lang === "kn"
+    ? '"Noto Sans Kannada", "Nirmala UI", "Tunga", sans-serif'
+    : '"Baloo Tamma 2", "Comic Sans MS", system-ui, sans-serif';
+
+  function applyLang() {
+    document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+    $("langBtn").textContent = state.ui === "kn" ? "EN" : "ಕನ್ನಡ";
+    renderTabs();
+  }
+
+  // ---------- Home ----------
+  function renderTabs() {
+    $("tabs").innerHTML = "";
+    SETS.forEach((s, i) => {
+      const b = document.createElement("button");
+      b.className = "tab" + (i === state.set ? " on" : "");
+      b.textContent = state.ui === "kn" ? s.kn : s.en;
+      b.onclick = () => { state.set = i; renderTabs(); renderGrid(); };
+      $("tabs").appendChild(b);
+    });
+    renderBases();
+  }
+  // Consonant picker, shown only for the ಕಾಗುಣಿತ set.
+  function renderBases() {
+    const box = $("bases"), on = SETS[state.set].id === "kagunita";
+    box.classList.toggle("hidden", !on);
+    if (!on) return;
+    box.innerHTML = "";
+    SETS[1].items.forEach((it, i) => {
+      const b = document.createElement("button");
+      b.className = "tab" + (i === state.base ? " on" : "");
+      b.textContent = it[0];
+      b.onclick = () => { state.base = i; renderBases(); renderGrid(); };
+      box.appendChild(b);
+    });
+    box.children[state.base]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  function starStr(n) { return "★".repeat(n).padEnd(3, "☆"); }
+  function renderGrid() {
+    const g = $("grid"); g.innerHTML = "";
+    SETS[state.set].items.forEach((it, i) => {
+      const b = document.createElement("button");
+      b.className = "tile";
+      b.setAttribute("aria-label", it[0] + (it[2] ? " — " + it[2] : ""));
+      const best = state.best[keyOf(state.set, it[0])] || 0;
+      b.innerHTML = `<span class="ch"></span><span class="st" style="color:${best ? "#f08c00" : "#ccc"}">${starStr(best)}</span>`;
+      b.querySelector(".ch").textContent = it[0];
+      b.querySelector(".ch").style.fontFamily = GLYPH_FONT(state.set);
+      if ([...it[0]].length > 1) b.querySelector(".ch").style.fontSize = "24px"; // ಮೌ, ಅಂ … are wide
+      b.onclick = () => openLetter(i);
+      g.appendChild(b);
+    });
+  }
+
+  // ---------- Practice ----------
+  const board = $("board"), bctx = board.getContext("2d");
+  const fx = $("fx"), fctx = fx.getContext("2d");
+  const gcv = $("guide"), gctx = gcv.getContext("2d");
+  let S = 400, DPR = 1;
+
+  function cur() { return SETS[state.set].items[state.idx]; }
+
+  function openLetter(i) {
+    state.idx = i; state.mode = "trace"; state.strokes = [];
+    $("home").classList.add("hidden"); $("practice").classList.remove("hidden");
+    const [ch, roman, word, meaning, emoji] = cur();
+    $("curCh").textContent = ch; $("curCh").style.fontFamily = GLYPH_FONT(state.set);
+    $("curRoman").textContent = SETS[state.set].lang === "kn" ? roman + (meaning ? " · " + meaning : "") : "";
+    $("curWord").textContent = word ? `${word} ${emoji}` : "";
+    guide.fails = 0;
+    setMode("trace"); resize(); setResult(null, "");
+    speak();
+    startGuideLoop();
+    // First visit to a letter: show the child the way before they try.
+    if (!state.best[keyOf(state.set, ch)]) setTimeout(() => { if (!state.strokes.length) playDemo(); }, 500);
+  }
+  function closeLetter() {
+    stopDemo(); guide.looping = false;
+    $("practice").classList.add("hidden"); $("home").classList.remove("hidden"); renderGrid();
+  }
+
+  function setMode(m) {
+    stopDemo();
+    state.mode = m; state.strokes = []; resetProgress();
+    document.querySelectorAll(".mode").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
+    setResult(null, ""); draw();
+  }
+
+  function resize() {
+    const r = board.getBoundingClientRect();
+    DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+    S = Math.max(200, Math.round(r.width));
+    for (const c of [board, gcv, fx]) { c.width = S * DPR; c.height = S * DPR; }
+    for (const x of [bctx, gctx, fctx]) x.setTransform(DPR, 0, 0, DPR, 0, 0);
+    draw();
+  }
+
+  // Lay a glyph out so its ink box fills ~68% of a square of side `size`, centred.
+  function glyphLayout(ctx, ch, size, font) {
+    let fs = size * 0.6;
+    ctx.font = `500 ${fs}px ${font}`;
+    let m = ctx.measureText(ch);
+    let w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+    let h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    fs *= (size * 0.68) / Math.max(w, h, 1);
+    ctx.font = `500 ${fs}px ${font}`;
+    m = ctx.measureText(ch);
+    const x = size / 2 + (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2;
+    const y = size / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+    return { fs, x, y, font: `500 ${fs}px ${font}` };
+  }
+
+  function drawGuides(ctx, size) {
+    ctx.save();
+    ctx.strokeStyle = "#f1e6d2"; ctx.lineWidth = 2; ctx.setLineDash([8, 10]);
+    ctx.beginPath(); ctx.moveTo(size * .06, size / 2); ctx.lineTo(size * .94, size / 2);
+    ctx.moveTo(size / 2, size * .06); ctx.lineTo(size / 2, size * .94); ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw() {
+    const ctx = bctx, size = S;
+    ctx.clearRect(0, 0, size, size);
+    drawGuides(ctx, size);
+    const [ch] = cur() || [""];
+    if (!ch) return;
+    const L = glyphLayout(ctx, ch, size, GLYPH_FONT(state.set));
+    const showGlyph = state.mode === "trace" || Date.now() < state.peekUntil;
+    if (showGlyph) {
+      ctx.save();
+      ctx.font = L.font; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+      ctx.lineJoin = "round"; ctx.lineCap = "round";
+      ctx.strokeStyle = "#ffe3b3"; ctx.lineWidth = size * 0.085; ctx.strokeText(ch, L.x, L.y);
+      ctx.fillStyle = "#ffe3b3"; ctx.fillText(ch, L.x, L.y);
+      ctx.setLineDash([size * 0.012, size * 0.018]);
+      ctx.strokeStyle = "#f2b25c"; ctx.lineWidth = Math.max(1.5, size * 0.006); ctx.strokeText(ch, L.x, L.y);
+      ctx.restore();
+    }
+    // Live progress (Trace only): parts of the letter already traced turn green.
+    if (state.mode === "trace" && guide.covered) {
+      const G = glyphInfo(ch, GLYPH_FONT(state.set)), r = size * 0.042;
+      ctx.save(); ctx.fillStyle = "rgba(64, 192, 87, 0.45)";
+      ctx.beginPath();
+      for (let i = 0; i < N * N; i++) if (guide.covered[i]) {
+        const x = (i % N + .5) / N * size, y = (((i / N) | 0) + .5) / N * size;
+        ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 7);
+      }
+      ctx.fill(); ctx.restore();
+    }
+    drawLiveInk(ctx, size, state.strokes, size * 0.055);
+  }
+
+  // The child's ink: blue on the track, orange where the finger wandered off.
+  function drawLiveInk(ctx, size, strokes, width) {
+    ctx.save(); ctx.lineWidth = width; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    const col = f => f ? "#f76707" : "#1c7ed6";
+    for (const s of strokes) {
+      if (!s.length) continue;
+      if (s.length === 1) { ctx.fillStyle = col(s[0][2]); ctx.beginPath(); ctx.arc(s[0][0] * size, s[0][1] * size, width / 2, 0, 7); ctx.fill(); continue; }
+      let i = 1;
+      while (i < s.length) {
+        const f = s[i][2] ? 1 : 0;
+        ctx.strokeStyle = col(f); ctx.beginPath(); ctx.moveTo(s[i - 1][0] * size, s[i - 1][1] * size);
+        while (i < s.length && (s[i][2] ? 1 : 0) === f) { ctx.lineTo(s[i][0] * size, s[i][1] * size); i++; }
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawInk(ctx, size, strokes, color, width) {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (const s of strokes) {
+      if (!s.length) continue;
+      if (s.length === 1) { ctx.beginPath(); ctx.arc(s[0][0] * size, s[0][1] * size, width / 2, 0, 7); ctx.fill(); continue; }
+      ctx.beginPath(); ctx.moveTo(s[0][0] * size, s[0][1] * size);
+      for (let i = 1; i < s.length; i++) ctx.lineTo(s[i][0] * size, s[i][1] * size);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // ---------- Pointer input ----------
+  function pt(e) { const r = board.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
+  board.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    try { board.setPointerCapture(e.pointerId); } catch {}
+    stopDemo();
+    state.drawing = []; guide.buzzed = false; state.strokes.push(state.drawing);
+    addPoint(pt(e)); setResult(null, ""); draw();
+  });
+  board.addEventListener("pointermove", e => {
+    if (!state.drawing) return;
+    // Coalesced events give smoother lines on fast fingers, but the list can be
+    // empty (some browsers, synthetic events): always fall back to the event itself.
+    const co = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    const events = co.length ? co : [e];
+    for (const ev of events) addPoint(pt(ev));
+    draw();
+  });
+  const end = () => {
+    if (!state.drawing) return;
+    state.drawing = null;
+    // Finger lifted more often than the letter needs: say so right away, once per try.
+    const T = curTeacher();
+    if (T && !guide.liftWarned && realStrokes() > T.length && progress() < 0.93) {
+      guide.liftWarned = true; toast(liftMsg(T.length));
+    }
+    // Auto-check once the whole letter has been traced: no need to find the button.
+    if (state.mode === "trace" && progress() >= 0.93) {
+      clearTimeout(guide.autoT); guide.autoT = setTimeout(() => { if (!state.drawing) check(); }, 350);
+    }
+  };
+  board.addEventListener("pointerup", end); board.addEventListener("pointercancel", end);
+
+  // ---------- Scoring ----------
+  // Rasterise target glyph and child's ink on a small grid and compare:
+  //   coverage  = share of glyph pixels the ink passed near
+  //   precision = share of ink pixels that stayed near the glyph
+  const N = 128;
+  const off = document.createElement("canvas"); off.width = off.height = N;
+  const octx = off.getContext("2d", { willReadFrequently: true });
+
+  function mask(drawFn) {
+    octx.setTransform(1, 0, 0, 1, 0, 0);
+    octx.clearRect(0, 0, N, N); drawFn(octx);
+    const d = octx.getImageData(0, 0, N, N).data, out = new Uint8Array(N * N);
+    for (let i = 0; i < out.length; i++) out[i] = d[i * 4 + 3] > 60 ? 1 : 0;
+    return out;
+  }
+  // Approximate Euclidean distance (in pixels) from each pixel to the nearest
+  // set pixel of m: two-pass chamfer transform.
+  function distanceMap(m) {
+    const d = new Float32Array(N * N), D = Math.SQRT2;
+    for (let i = 0; i < d.length; i++) d[i] = m[i] ? 0 : 1e9;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const i = y * N + x; let v = d[i];
+      if (x > 0) v = Math.min(v, d[i - 1] + 1);
+      if (y > 0) {
+        v = Math.min(v, d[i - N] + 1);
+        if (x > 0) v = Math.min(v, d[i - N - 1] + D);
+        if (x < N - 1) v = Math.min(v, d[i - N + 1] + D);
+      }
+      d[i] = v;
+    }
+    for (let y = N - 1; y >= 0; y--) for (let x = N - 1; x >= 0; x--) {
+      const i = y * N + x; let v = d[i];
+      if (x < N - 1) v = Math.min(v, d[i + 1] + 1);
+      if (y < N - 1) {
+        v = Math.min(v, d[i + N] + 1);
+        if (x < N - 1) v = Math.min(v, d[i + N + 1] + D);
+        if (x > 0) v = Math.min(v, d[i + N - 1] + D);
+      }
+      d[i] = v;
+    }
+    return d;
+  }
+  function bbox(m) {
+    let x0 = N, y0 = N, x1 = -1, y1 = -1;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (m[y * N + x]) {
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    return x1 < 0 ? null : { x0, y0, x1, y1 };
+  }
+  // Zhang–Suen thinning: reduce the glyph's filled shape to a 1-pixel centre
+  // line. Its length is how far a finger has to travel to trace the letter.
+  function thin(m) {
+    const img = Uint8Array.from(m);
+    for (let changed = true; changed;) {
+      changed = false;
+      for (let pass = 0; pass < 2; pass++) {
+        const del = [];
+        for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
+          const i = y * N + x; if (!img[i]) continue;
+          const p = [img[i - N], img[i - N + 1], img[i + 1], img[i + N + 1],
+                     img[i + N], img[i + N - 1], img[i - 1], img[i - N - 1]];
+          const B = p.reduce((a, b) => a + b, 0);
+          if (B < 2 || B > 6) continue;
+          let A = 0; for (let k = 0; k < 8; k++) if (!p[k] && p[(k + 1) % 8]) A++;
+          if (A !== 1) continue;
+          if (pass === 0 ? (p[0] && p[2] && p[4]) || (p[2] && p[4] && p[6])
+                         : (p[0] && p[2] && p[6]) || (p[0] && p[4] && p[6])) continue;
+          del.push(i);
+        }
+        for (const i of del) img[i] = 0;
+        if (del.length) changed = true;
+      }
+    }
+    return img;
+  }
+  // Walk the skeleton into polylines (normalised 0..1 coordinates).
+  function skeletonPaths(skel) {
+    const seen = new Uint8Array(N * N), paths = [];
+    const nb = i => { const x = i % N, y = (i / N) | 0, out = [];
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue; const xx = x + dx, yy = y + dy;
+        if (xx >= 0 && yy >= 0 && xx < N && yy < N && skel[yy * N + xx]) out.push(yy * N + xx);
+      } return out; };
+    const starts = [];
+    for (let i = 0; i < N * N; i++) if (skel[i]) starts.push(i);
+    starts.sort((a, b) => nb(a).length - nb(b).length); // endpoints first
+    for (const s of starts) {
+      if (seen[s]) continue;
+      const path = []; let cur = s;
+      while (cur != null) {
+        seen[cur] = 1; path.push([(cur % N + .5) / N, (((cur / N) | 0) + .5) / N]);
+        const nx = nb(cur).filter(j => !seen[j]);
+        // prefer straight (4-neighbour) steps so diagonals don't skip pixels
+        nx.sort((a, b) => (Math.abs(a - cur) === 1 || Math.abs(a - cur) === N ? 0 : 1) -
+                          (Math.abs(b - cur) === 1 || Math.abs(b - cur) === N ? 0 : 1));
+        cur = nx.length ? nx[0] : null;
+      }
+      if (path.length > 2) paths.push(path);
+    }
+    return paths;
+  }
+  const glyphCache = new Map();
+  function glyphInfo(ch, font) {
+    const key = font + "|" + ch;
+    if (glyphCache.has(key)) return glyphCache.get(key);
+    // Only fillText is trusted: some browsers place vowel signs and ಂ/ಃ wrongly
+    // with strokeText, so "near the glyph" bands come from a distance map.
+    const target = mask(c => {
+      const L = glyphLayout(c, ch, N, font);
+      c.font = L.font; c.fillStyle = "#000"; c.fillText(ch, L.x, L.y);
+    });
+    const skel = thin(target);
+    let skelLen = 0; for (let i = 0; i < N * N; i++) skelLen += skel[i];
+    const info = { target, dist: distanceMap(target), skel, skelLen, box: bbox(target),
+                   skelDist: distanceMap(skel), paths: skeletonPaths(skel) };
+    glyphCache.set(key, info);
+    return info;
+  }
+  if (document.fonts) document.fonts.addEventListener?.("loadingdone", () => glyphCache.clear());
+
+  // In Write mode the child may write smaller/offset: scale the ink uniformly
+  // (keeping its proportions, so a wide scribble can't pass as a thin "i")
+  // and centre it on the glyph.
+  function fitStrokes(strokes, from, to) {
+    const fw = Math.max(from.x1 - from.x0, 1), fh = Math.max(from.y1 - from.y0, 1);
+    const tw = Math.max(to.x1 - to.x0, 1), th = Math.max(to.y1 - to.y0, 1);
+    const k = Math.max(tw, th) / Math.max(fw, fh);
+    const fcx = (from.x0 + from.x1) / 2, fcy = (from.y0 + from.y1) / 2;
+    const tcx = (to.x0 + to.x1) / 2, tcy = (to.y0 + to.y1) / 2;
+    return strokes.map(s => s.map(([x, y]) => [
+      (tcx + (x * N - fcx) * k) / N,
+      (tcy + (y * N - fcy) * k) / N
+    ]));
+  }
+
+  // Grade the child's drawing the way a teacher would look at it:
+  //   coverage – did the finger go along the whole centre line of the letter?
+  //   on-track – did the finger stay on that line (not wander off)?
+  //   length   – how far did the finger travel compared with the letter's
+  //              length? Going over it twice is fine; scribbling is not.
+  //   spill    – did ink fill the letter's empty spaces (inside loops)?
+  // Thresholds were tuned with akshara-tests/scoring-test.html.
+  // onTrack ≈ half the width of the orange track drawn on screen, so a child who
+  // stays inside the track is never marked down. maxLength: [cap at 2★, 1★, 0★].
+  const RULES = {
+    trace: { cover: N * 0.05, onTrack: N * 0.05, maxLength: [2.6, 3.4, 4.5],
+             stars: [[.88, .85], [.75, .70], [.55, .6]] },
+    write: { cover: N * 0.05, onTrack: N * 0.06, maxLength: [2.0, 2.6, 3.4],
+             stars: [[.88, .82], [.78, .70], [.55, .6]] }
+  };
+  function score() {
+    const [ch] = cur(), font = GLYPH_FONT(state.set);
+    const mode = state.mode === "write" ? "write" : "trace", R = RULES[mode];
+    const G = glyphInfo(ch, font);
+    let strokes = state.strokes.filter(s => s.length);
+    if (!strokes.length || !G.box || !G.skelLen) return null;
+    if (mode === "write") {
+      const raw = mask(c => drawInk(c, N, strokes, "#000", N * 0.04));
+      const a = bbox(raw);
+      if (a) strokes = fitStrokes(strokes, a, G.box);
+    }
+    // Walk along every stroke one grid pixel at a time.
+    let len = 0, pts = 0, on = 0;
+    const visit = (x, y) => {
+      const xi = Math.min(N - 1, Math.max(0, Math.floor(x))), yi = Math.min(N - 1, Math.max(0, Math.floor(y)));
+      pts++; if (G.skelDist[yi * N + xi] <= R.onTrack) on++;
+    };
+    for (const s of strokes) {
+      visit(s[0][0] * N, s[0][1] * N);
+      for (let i = 1; i < s.length; i++) {
+        const x0 = s[i - 1][0] * N, y0 = s[i - 1][1] * N, x1 = s[i][0] * N, y1 = s[i][1] * N;
+        const d = Math.hypot(x1 - x0, y1 - y0); len += d;
+        const n = Math.ceil(d);
+        for (let k = 1; k <= n; k++) visit(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n);
+      }
+    }
+    const reach = mask(c => drawInk(c, N, strokes, "#000", R.cover * 2));
+    let cov = 0; for (let i = 0; i < N * N; i++) if (G.skel[i] && reach[i]) cov++;
+    const c = cov / G.skelLen, p = on / pts;
+    // Diagonal skeleton steps count as 1 pixel, so a perfect trace is ~1.1×.
+    const ratio = len / G.skelLen;
+    // Spill: ink in the letter's empty spaces (far from any part of it).
+    const ink = mask(c2 => drawInk(c2, N, strokes, "#000", N * 0.04)), tb = G.box;
+    let far = 0, farInk = 0;
+    for (let y = tb.y0; y <= tb.y1; y++) for (let x = tb.x0; x <= tb.x1; x++) {
+      const i = y * N + x; if (G.dist[i] > N * 0.08) { far++; if (ink[i]) farInk++; }
+    }
+    const spill = far > 40 ? farInk / far : 0;
+
+    let s = 0;
+    R.stars.forEach(([mc, mp], k) => { if (!s && c >= mc && p >= mp) s = 3 - k; });
+    let reason = null;
+    const cap = (max, why) => { if (s > max) { s = max; reason = why; } };
+    const [l2, l1, l0] = R.maxLength;
+    if (ratio > l0) cap(0, "scribble"); else if (ratio > l1) cap(1, "scribble"); else if (ratio > l2) cap(2, "scribble");
+    if (spill > 0.2) cap(0, "scribble"); else if (spill > 0.12) cap(1, "scribble"); else if (spill > 0.06) cap(2, "scribble");
+    if (s < 3 && !reason) {
+      // Which rule kept the child from the next star?
+      const [mc, mp] = R.stars[Math.max(0, 2 - s)];
+      reason = p < mp && (mp - p) >= (mc - c) ? "offtrack" : "incomplete";
+    }
+    return { stars: s, coverage: c, precision: p, ratio, spill, reason };
+  }
+
+  // ---------- Guidance ----------
+  // Show me (a pencil draws the letter), a pulsing start dot with a direction
+  // arrow, green progress while tracing, an orange line + small buzz when the
+  // finger leaves the track, auto-check when done, and a replay after 2 misses.
+  // Kannada letters follow a native teacher's recorded strokes (order, direction
+  // and where the finger lifts; x/y 0–1000 on the same square layout as the board).
+  // Letters without a recording fall back to the letter's centre line, left to right.
+  const TEACHER = /*TEACHER_DATA*/{"ಅ":[[[244,419],[260,449],[273,462],[326,494],[357,496],[397,475],[437,441],[450,416],[456,345],[447,319],[425,288],[380,266],[327,271],[288,279],[271,287],[237,323],[219,361],[203,438],[214,513],[233,570],[265,620],[317,676],[334,686],[452,729],[489,736],[523,736],[596,727],[658,711],[683,701],[725,675],[803,596],[840,463],[837,441],[809,390],[790,337],[758,310],[694,277],[649,274],[600,286],[573,313],[562,348],[562,397],[575,428],[616,471],[636,484],[666,492],[663,495],[608,502],[550,497],[488,509],[461,504]]],"ಆ":[[[219,462],[263,489],[307,493],[356,479],[405,443],[424,405],[428,363],[402,318],[386,303],[349,301],[288,317],[253,337],[213,382],[191,424],[180,477],[183,516],[191,547],[213,599],[243,637],[287,678],[329,698],[537,723],[580,722],[611,716],[660,693],[706,664],[731,641],[794,565],[793,548],[782,526],[746,482],[612,397],[605,385],[612,364],[623,350],[662,323],[706,307],[752,306],[772,312],[790,326],[800,351],[800,372],[794,392],[782,409],[748,434],[698,457],[654,469],[608,472],[513,464],[471,470],[421,490]]],"ಇ":[[[235,381],[222,336],[226,296],[245,271],[294,250],[335,245],[363,249],[397,262],[443,298],[473,346],[486,358],[525,321],[551,288],[596,265],[662,246],[689,246],[756,266],[780,290],[799,332],[810,413],[807,487],[799,517],[779,557],[725,627],[676,678],[634,708],[567,735],[514,744],[451,745],[414,736],[370,706],[348,680],[334,638],[338,603],[352,577],[403,542],[426,535],[462,534],[569,558],[609,578],[646,609],[696,675],[759,730],[796,780]]],"ಈ":[[[416,448],[381,433],[341,435],[305,452],[253,495],[235,527],[224,569],[227,623],[246,666],[281,723],[317,758],[354,775],[381,780],[438,779],[468,770],[518,743],[552,710],[580,663],[590,630],[593,596],[581,549],[541,489],[511,471],[452,446],[358,415],[305,407],[266,408],[227,417],[199,415],[411,463],[465,464],[522,453],[561,428],[576,412],[586,391],[581,349],[559,289],[558,270]],[[171,570],[244,565],[476,594],[671,587],[737,577],[801,553],[822,536],[830,519],[830,494],[812,449],[795,429],[767,417],[735,412],[716,416],[689,441],[679,466],[689,508],[739,591],[766,677],[765,696],[730,738]]],"ಉ":[[[236,455],[299,474],[319,474],[338,467],[349,456],[355,439],[325,378],[308,366],[274,362],[259,364],[237,380],[220,407],[211,435],[209,486],[214,522],[220,542],[247,591],[283,630],[325,648],[354,648],[389,640],[446,610],[467,592],[483,568],[483,507],[471,439],[471,414],[479,385],[492,368],[520,351],[537,347],[565,351],[585,363],[597,378],[612,414],[616,546],[626,583],[636,600],[660,618],[691,626],[749,622],[790,609],[819,587],[831,569],[838,547],[843,507],[831,454],[809,415],[776,382],[733,352]]],"ಊ":[[[231,463],[270,468],[291,464],[311,445],[315,429],[311,413],[295,399],[280,394],[252,393],[232,398],[206,416],[195,462],[203,498],[215,525],[238,559],[292,604],[305,608],[322,606],[350,592],[390,546],[392,522],[382,468],[389,438],[405,420],[435,401],[448,397],[468,399],[499,418],[517,437],[526,458],[530,526],[538,561],[553,577],[577,585],[600,576],[610,560],[622,475],[638,428],[697,386],[734,379],[775,391],[808,413],[832,444],[838,459],[839,482],[816,546],[800,575],[781,594],[766,602],[744,606],[717,603],[702,593],[691,575],[687,553],[702,524],[716,515],[733,522]]],"ಋ":[[[298,445],[304,486],[265,524],[243,534],[199,543],[183,539],[170,525],[162,500],[165,476],[197,430],[239,407],[262,403],[319,411],[345,429],[387,496],[396,531],[387,581],[347,679],[321,709],[289,723],[254,728],[237,724],[215,708],[199,678],[202,641],[221,614],[249,598],[276,602],[303,613],[332,635],[361,669],[415,691],[477,705],[500,705],[527,699],[555,684],[586,658],[601,634],[604,618],[585,564],[559,508],[543,484],[520,464],[446,425],[487,424],[543,431],[591,415],[595,407],[591,373],[559,289]],[[588,648],[660,706],[681,713],[747,709],[773,693],[784,678],[804,605],[801,566],[764,489],[726,447],[692,425]]],"ಎ":[[[382,591],[383,515],[363,484],[326,459],[266,459],[221,474],[186,504],[175,539],[174,560],[181,599],[193,629],[221,673],[259,712],[295,737],[335,752],[355,754],[405,747],[448,719],[475,685],[522,593],[545,614],[597,684],[642,707],[692,722],[726,716],[766,688],[791,657],[798,619],[783,549],[762,500],[722,441],[687,410],[641,382],[526,330],[446,302],[363,287]]],"ಏ":[[[308,585],[323,603],[335,610],[371,616],[388,610],[396,602],[411,575],[411,548],[388,510],[367,494],[348,487],[285,482],[221,495],[189,516],[177,558],[183,606],[210,654],[252,690],[306,713],[335,720],[384,723],[459,701],[489,680],[510,654],[521,621],[517,587],[558,654],[589,684],[628,699],[697,700],[735,690],[753,676],[767,655],[775,610],[768,512],[748,436],[722,389],[664,327],[617,293],[535,266],[509,251],[496,319],[480,342],[462,359],[413,388],[386,396],[364,396],[299,380],[266,365],[257,356],[254,336],[261,252]]],"ಐ":[[[238,385],[240,355],[256,317],[286,286],[326,274],[372,284],[419,313],[474,368],[485,400],[496,339],[509,306],[538,281],[581,264],[616,263],[653,279],[690,309],[726,349],[761,423],[774,482],[778,549],[771,575],[718,688],[690,712],[644,728],[617,725],[594,714],[549,666],[517,613],[477,643],[425,701],[386,729],[361,741],[327,749],[301,749],[274,741],[236,710],[218,680],[214,664],[213,628],[218,597],[239,534],[262,503],[280,488],[307,474],[337,471],[360,479],[370,488],[384,521],[383,549],[356,555]]],"ಒ":[[[235,405],[227,350],[237,328],[263,302],[284,294],[315,292],[347,304],[387,332],[411,360],[431,408],[432,421],[424,442],[395,478],[358,500],[275,535],[252,550],[244,564],[240,597],[254,642],[283,673],[323,698],[349,702],[379,697],[437,669],[477,632],[498,588],[556,661],[603,693],[622,699],[648,700],[719,683],[757,647],[769,621],[772,597],[763,548],[748,519],[740,512],[740,516]]],"ಓ":[[[250,520],[243,483],[253,450],[278,417],[312,397],[347,395],[375,405],[423,440],[445,471],[450,487],[448,513],[421,554],[379,590],[295,641],[278,661],[271,677],[271,714],[286,743],[319,775],[363,798],[409,797],[468,774],[507,742],[522,718],[529,689],[533,711],[548,744],[567,769],[609,805],[622,812],[659,819],[682,818],[717,805],[763,769],[783,727],[783,668],[774,617],[764,599]],[[345,406],[300,350],[281,293],[282,274],[296,241],[317,213],[337,204]]],"ಔ":[[[238,502],[240,463],[249,443],[282,409],[302,399],[330,393],[365,398],[402,417],[419,439],[433,482],[433,505],[411,548],[377,582],[282,635],[264,660],[260,675],[267,707],[314,766],[345,788],[391,807],[425,800],[467,768],[513,712],[524,680],[535,709],[555,735],[578,756],[602,769],[658,781],[717,776],[746,756],[764,719],[765,677],[756,637],[746,623]],[[308,392],[351,398],[376,391],[399,376],[419,353],[431,329],[432,293],[406,261],[347,218],[313,206],[254,199],[350,195],[609,207],[670,227],[723,265],[763,315],[778,346],[784,374],[778,399],[742,447],[704,485],[673,502],[645,509],[604,508],[567,493],[546,476],[532,450],[533,410],[548,382],[571,358],[585,351],[604,349],[626,355],[635,363],[636,388],[613,431]]],"ಅಂ":[[[231,460],[267,475],[299,464],[323,442],[333,419],[332,411],[314,391],[287,378],[255,377],[229,389],[197,417],[186,440],[184,466],[201,525],[234,567],[302,603],[343,610],[431,603],[480,575],[531,534],[558,474],[562,436],[552,411],[520,376],[492,365],[467,365],[450,372],[432,390],[426,405],[428,418],[439,435],[483,472],[456,482],[415,488],[372,488],[335,482]],[[755,405],[698,414],[664,430],[632,467],[614,518],[614,565],[635,598],[675,620],[729,626],[792,610],[828,583],[857,541],[861,518],[856,495],[843,467],[824,442],[785,414],[731,397],[690,400],[670,410]]],"ಅಃ":[[[258,474],[323,488],[340,484],[371,463],[391,431],[392,412],[376,387],[350,365],[323,355],[278,359],[238,382],[205,416],[194,439],[190,473],[193,503],[208,547],[261,608],[288,626],[327,641],[438,658],[482,653],[538,634],[580,611],[628,556],[649,501],[651,466],[642,435],[620,406],[576,370],[537,353],[506,353],[490,361],[476,374],[466,394],[472,422],[515,472],[514,476],[467,506],[437,514],[417,514]],[[830,375],[769,376],[742,389],[729,407],[726,438],[736,460],[755,473],[785,476],[806,469],[823,455],[835,431],[833,414],[821,398],[793,383],[761,378],[742,384]],[[789,583],[736,567],[722,570],[702,584],[693,601],[694,618],[706,641],[723,656],[750,663],[788,657],[814,637],[825,619],[830,597],[824,578],[815,567],[788,556],[771,557],[756,567]]],"ಕ":[[[547,598],[463,605],[427,614],[396,628],[364,664],[349,695],[347,712],[364,749],[411,778],[502,806],[537,810],[560,806],[595,791],[617,776],[652,739],[663,720],[670,703],[670,667],[647,631],[602,602],[525,574],[345,546],[299,547],[331,558],[404,568],[484,567],[580,559],[696,562]],[[511,421],[522,542]],[[298,405],[392,422],[458,425],[612,415],[661,402],[681,376],[686,348],[682,283],[663,217],[668,205]]],"ಖ":[[[356,434],[344,457],[307,474],[278,468],[264,450],[259,421],[265,379],[282,345],[304,328],[352,311],[412,307],[450,323],[485,359],[515,412],[527,463],[515,546],[492,619],[444,683],[424,698],[392,710],[320,711],[270,700],[236,685],[222,672],[212,651],[216,618],[234,596],[266,574],[313,566],[395,591],[585,699],[640,712],[666,712],[722,693],[758,662],[791,604],[797,553],[787,493],[753,435],[695,365],[647,322],[610,300]]],"ಗ":[[[278,805],[274,702],[277,652],[302,566],[328,508],[353,477],[396,446],[443,425],[499,412],[536,417],[571,431],[601,454],[637,500],[665,561],[677,608],[684,658],[683,759],[688,778],[694,773]],[[268,418],[499,416],[620,421],[678,407],[708,385],[721,369],[727,351],[720,287],[683,196]]],"ಘ":[[[307,546],[314,524],[306,507],[279,492],[247,492],[226,501],[206,522],[185,565],[184,595],[198,638],[226,674],[268,706],[305,720],[331,723],[379,709],[408,689],[430,666],[440,645],[441,627],[497,688],[527,709],[573,716],[607,712],[630,703],[649,689],[663,657],[657,614],[610,510],[659,551],[686,564],[730,570],[755,566],[778,556],[795,541],[806,521],[811,476],[791,422],[771,398]],[[424,650],[421,726],[435,801]],[[443,439],[401,441],[385,453],[368,479],[370,495],[386,523],[400,535],[418,541],[436,539],[467,524],[503,487],[507,476],[503,451],[477,417],[437,399],[392,391],[245,401],[190,397],[327,416],[461,400],[611,393],[652,379],[685,354],[693,318],[679,258],[640,166]]],"ಙ":[[[228,398],[201,374],[197,365],[198,343],[217,306],[255,278],[282,270],[310,268],[364,278],[395,295],[412,323],[413,350],[387,410],[321,489],[219,589],[196,620],[196,646],[212,673],[247,697],[284,711],[327,718],[359,717],[380,713],[418,694],[452,662],[480,623],[493,597],[500,562],[507,591],[540,637],[602,685],[653,700],[716,692],[733,684],[760,661],[776,631],[781,582],[775,538],[767,521]],[[447,394],[454,339],[472,308],[490,294],[523,279],[599,266],[646,269],[697,291],[743,330],[761,361],[766,383]],[[542,453],[522,476],[546,461]]],"ಚ":[[[245,501],[224,470],[222,452],[229,431],[254,405],[300,386],[324,387],[368,412],[398,438],[416,472],[417,486],[409,516],[384,556],[343,597],[239,676],[219,696],[217,714],[224,738],[248,772],[284,801],[323,816],[352,818],[384,812],[415,797],[433,782],[456,756],[471,727],[480,692],[479,667],[494,696],[518,720],[580,766],[607,777],[655,786],[699,775],[720,758],[730,743],[737,726],[741,695],[741,674],[731,631],[723,613],[706,595]],[[515,548],[610,564],[786,565],[816,562],[825,557]],[[700,473],[691,541],[693,554],[702,561]],[[565,436],[697,431],[739,422],[763,410],[773,386],[776,337],[752,221]]],"ಛ":[[[342,491],[434,468],[460,447],[478,419],[472,394],[442,361],[415,349],[390,350],[356,368],[333,388],[273,467],[248,518],[244,548],[247,577],[270,627],[290,649],[320,670],[359,680],[386,679],[423,670],[451,656],[476,632],[509,565],[510,581],[536,638],[573,695],[599,721],[629,731],[657,728],[687,716],[724,692],[748,665],[768,622],[773,581],[764,537],[728,466],[678,395],[645,371],[603,355],[673,340],[704,324],[729,298],[740,271],[743,233],[735,193],[715,133]],[[498,637],[504,720],[501,861]]],"ಜ":[[[240,410],[222,385],[225,361],[235,344],[262,317],[298,299],[342,294],[383,301],[416,329],[436,366],[442,390],[440,414],[412,464],[367,509],[285,570],[271,595],[268,632],[285,678],[319,715],[345,727],[365,730],[402,722],[450,691],[498,631],[529,561],[527,580],[539,616],[561,652],[601,698],[641,719],[667,718],[685,711],[723,686],[740,668],[769,616],[779,569],[775,550],[763,535]],[[442,352],[462,396],[494,422],[583,455],[636,461],[694,443],[733,409],[744,388],[748,366],[743,326],[735,304]]],"ಝ":[[[316,387],[269,403],[236,425],[175,492],[160,521],[156,556],[163,581],[180,609],[196,625],[232,642],[264,649],[313,646],[364,630],[399,611],[422,589],[441,562],[451,530],[451,496],[437,460],[403,431],[378,420],[338,414],[195,417],[423,381],[462,365],[478,344],[481,307],[469,268],[429,199]],[[439,590],[466,612],[485,620],[529,621],[577,605],[595,592],[615,567],[623,548],[622,501],[601,435],[574,384]],[[603,575],[633,616],[664,634],[701,642],[735,637],[762,623],[781,607],[801,580],[810,544],[797,500],[755,438],[732,415],[708,399]],[[623,617],[628,717],[622,748]]],"ಞ":[[[194,419],[200,386],[222,350],[256,322],[278,313],[315,314],[339,327],[373,372],[392,412],[410,360],[435,330],[457,315],[481,309],[510,312],[547,329],[575,351],[592,374],[609,413],[615,444],[617,502],[610,546],[595,588],[579,612],[536,651],[497,673],[469,684],[392,697],[335,690],[315,679],[285,645],[274,616],[274,597],[283,570],[303,545],[329,524],[358,510],[389,503],[431,505],[492,532],[527,561],[565,614],[615,702],[619,702]],[[637,386],[644,338],[661,313],[676,300],[717,283],[753,285],[774,293],[807,324],[825,360],[832,391],[839,486]]],"ಟ":[[[353,264],[313,267],[284,279],[257,307],[244,343],[254,365],[279,382],[333,400],[372,404],[347,402],[308,413],[280,427],[264,441],[228,490],[213,525],[204,565],[210,624],[231,679],[248,707],[277,733],[327,747],[388,736],[458,696],[514,640],[528,618],[530,602],[522,609],[519,630],[535,670],[576,705],[646,739],[673,746],[711,742],[754,718],[781,691],[794,669],[803,634],[796,587],[784,562],[747,514],[712,486],[665,466],[634,467],[644,471],[676,466],[727,447],[768,417],[785,391],[788,358],[779,331],[766,310],[751,292],[726,274],[696,270],[731,265]]],"ಠ":[[[523,414],[479,406],[432,414],[385,439],[354,469],[335,510],[328,566],[333,604],[355,656],[379,686],[418,720],[458,741],[492,751],[564,750],[609,741],[670,714],[700,684],[713,657],[716,638],[704,598],[658,532],[604,477],[575,459],[526,444],[323,420],[577,409],[621,400],[654,385],[682,359],[690,335],[684,285],[664,223]],[[498,579],[497,583]]],"ಡ":[[[426,434],[370,435],[341,447],[294,493],[276,526],[260,594],[260,653],[267,694],[279,728],[304,766],[336,793],[363,807],[392,815],[427,809],[460,790],[478,770],[491,741],[493,703],[524,738],[551,759],[596,784],[624,792],[672,782],[705,770],[737,751],[755,731],[772,698],[777,648],[764,597],[749,568],[734,551],[666,515],[618,512],[598,517],[572,532],[556,550],[551,576],[570,616],[589,633],[612,643],[666,644],[718,621],[738,602],[748,584],[751,553],[743,520],[730,494],[703,468],[665,448],[621,434],[576,426],[466,422],[242,429],[218,424],[230,418],[262,415],[414,426],[544,418],[637,419],[711,404],[729,395],[760,369],[773,335],[766,296],[722,181]]],"ಢ":[[[422,404],[337,446],[305,489],[291,527],[284,576],[287,610],[303,648],[330,683],[350,697],[382,709],[436,704],[465,692],[501,662],[516,637],[524,609],[532,626],[562,656],[610,693],[636,707],[660,714],[688,711],[727,695],[741,684],[766,645],[775,600],[764,553],[732,504],[695,474],[661,464],[610,469],[595,482],[591,498],[603,527],[631,547],[662,552],[702,541],[731,513],[742,489],[744,473],[735,447],[701,416],[655,397],[563,385],[438,383],[306,391],[236,389],[395,414],[523,415],[612,399],[694,369],[713,359],[720,352],[721,342],[710,301],[677,221],[672,181]],[[520,667],[500,745],[504,847]]],"ಣ":[[[402,654],[382,673],[354,688],[290,691],[272,683],[258,669],[246,652],[233,619],[230,598],[235,568],[257,521],[271,503],[302,481],[328,473],[360,471],[316,473],[271,460],[244,441],[225,415],[226,394],[234,371],[256,341],[291,320],[333,305],[369,302],[393,309],[417,323],[448,352],[497,423],[488,392],[488,373],[495,352],[511,333],[543,314],[600,300],[648,300],[695,314],[737,342],[761,368],[785,406],[811,482],[819,527],[821,592],[817,621],[807,642],[765,677],[718,699],[658,709],[581,712],[553,705],[530,691],[508,659],[501,622],[510,597],[537,567],[555,557],[596,547],[628,550],[655,564],[667,587],[669,606]]],"ತ":[[[293,625],[305,686],[331,731],[373,765],[413,780],[498,785],[598,772],[655,753],[687,726],[706,688],[705,655],[680,606],[641,560],[596,542],[527,537],[485,551],[474,563],[472,577],[491,595],[543,611],[590,608],[614,597],[640,576],[662,540],[664,522],[660,505],[636,474],[590,440],[524,415],[427,401],[385,400],[324,406],[592,406],[639,396],[684,371],[704,349],[707,327],[658,183],[655,151]]],"ಥ":[[[440,410],[394,411],[351,431],[310,478],[292,514],[280,553],[280,617],[291,652],[328,708],[354,726],[376,733],[408,732],[437,722],[466,704],[501,669],[514,644],[513,622],[510,625],[514,634],[536,664],[566,691],[599,708],[631,711],[657,706],[685,694],[711,675],[727,659],[746,629],[754,598],[748,556],[725,517],[697,488],[660,460],[600,425],[514,397],[410,384],[225,411],[275,408],[496,420],[596,407],[667,383],[726,343],[747,320],[759,297],[760,274],[754,255],[707,170]],[[520,671],[513,874]],[[506,485],[495,496],[504,502]]],"ದ":[[[409,439],[338,485],[299,517],[269,553],[251,584],[236,639],[235,684],[244,742],[268,788],[295,809],[322,820],[365,825],[398,818],[430,801],[468,765],[506,707],[514,682],[509,689],[526,734],[552,766],[581,789],[604,801],[622,803],[681,780],[720,747],[744,710],[752,677],[751,649],[741,602],[728,574],[700,542],[650,498],[598,468],[504,445],[465,441],[323,445],[197,429],[368,442],[564,437],[674,428],[714,421],[750,408],[766,395],[773,382],[775,341],[763,275],[734,214]]],"ಧ":[[[350,436],[300,513],[261,605],[258,630],[263,660],[273,679],[296,702],[331,722],[380,736],[404,737],[433,730],[458,717],[489,688],[506,653],[511,630],[556,677],[577,691],[620,709],[663,714],[712,696],[737,672],[749,640],[750,594],[744,566],[717,504],[676,465],[647,446],[605,429],[544,418],[482,417],[306,429],[158,411],[197,409],[363,429],[471,429],[537,434],[627,430],[695,416],[730,394],[744,372],[751,350],[755,274],[739,171]],[[521,657],[500,800],[501,837],[515,895]]],"ನ":[[[284,760],[254,706],[250,687],[254,656],[280,610],[300,593],[320,585],[341,587],[362,597],[393,623],[510,775],[531,797],[557,812],[604,819],[638,810],[687,786],[720,760],[737,739],[752,711],[755,691],[746,647],[717,596],[666,548],[575,495],[526,477],[378,441],[269,391],[358,412],[518,429],[641,428],[700,412],[726,394],[743,375],[753,348],[753,331],[747,304],[696,207],[688,183]]],"ಪ":[[[375,636],[347,591],[329,579],[301,571],[279,574],[264,582],[241,605],[222,635],[210,680],[210,704],[219,738],[240,776],[270,805],[289,816],[332,830],[367,834],[403,828],[433,815],[467,782],[488,751],[508,705],[509,687],[560,741],[614,778],[648,787],[690,781],[719,766],[750,741],[783,699],[791,670],[782,616],[762,574],[734,536],[724,530],[714,531]],[[543,467],[469,469],[447,485],[436,505],[432,529],[435,555],[458,576],[494,587],[526,584],[564,567],[584,549],[592,524],[591,509],[582,491],[546,461],[520,447],[477,434],[431,427],[355,423],[272,427],[163,440],[275,455],[309,455],[633,436],[742,420],[775,403],[795,365],[790,281],[773,218]]],"ಫ":[[[385,574],[350,543],[314,537],[291,542],[268,554],[248,571],[237,589],[225,629],[230,672],[249,704],[263,716],[301,733],[337,742],[376,744],[403,740],[442,726],[478,704],[512,674],[527,651],[525,636],[541,656],[566,674],[610,692],[658,700],[702,694],[722,686],[750,658],[763,633],[770,598],[766,566],[753,527],[735,489],[723,479]],[[519,667],[548,857]],[[526,427],[487,424],[466,437],[455,457],[452,485],[461,520],[476,541],[496,548],[523,545],[550,533],[577,510],[586,494],[586,476],[578,464],[535,434],[484,417],[432,410],[311,403],[214,410],[276,421],[353,425],[517,414],[638,413],[706,402],[729,388],[740,367],[743,349],[736,284],[711,205]]],"ಬ":[[[242,417],[204,370],[199,354],[204,328],[224,305],[239,295],[293,279],[339,287],[374,313],[402,353],[420,408],[419,438],[399,471],[356,511],[250,587],[235,605],[228,628],[234,651],[267,688],[303,707],[343,720],[385,722],[420,713],[452,696],[477,672],[493,640],[500,592],[510,613],[533,642],[599,705],[641,730],[683,734],[714,724],[733,712],[757,682],[779,621],[784,549],[772,483],[750,429],[712,373],[662,320]]],"ಭ":[[[271,442],[260,401],[274,367],[287,354],[314,339],[349,335],[380,343],[407,360],[427,389],[443,446],[444,481],[438,514],[420,551],[384,581],[292,620],[268,644],[265,665],[273,676],[293,689],[327,700],[368,706],[420,705],[476,691],[513,664],[531,638],[542,593],[537,575],[527,594],[534,632],[550,652],[574,669],[611,686],[643,692],[674,690],[701,678],[734,645],[750,605],[752,555],[738,501],[707,454],[669,418],[636,396],[573,367],[680,365],[732,358],[759,348],[775,333],[782,316],[780,299],[723,177],[724,157]],[[540,665],[526,777],[535,853]]],"ಮ":[[[315,597],[285,563],[248,550],[230,552],[205,565],[184,596],[178,642],[189,678],[221,713],[268,742],[290,748],[319,748],[356,733],[371,719],[391,688],[412,633],[438,693],[470,720],[499,728],[530,729],[541,726],[567,707],[585,677],[595,644],[598,601],[594,583],[581,549],[555,505],[530,474],[502,450],[441,420],[334,404],[272,404],[192,418],[193,422],[229,435],[296,443],[443,430],[532,432],[582,419],[603,397],[608,362],[600,325],[571,252]],[[606,653],[620,692],[633,705],[671,728],[715,738],[752,733],[781,720],[817,688],[832,661],[835,636],[825,578],[787,494],[739,429],[688,400]]],"ಯ":[[[365,447],[315,434],[288,435],[257,452],[228,485],[218,515],[217,560],[244,627],[268,652],[291,664],[325,672],[372,662],[395,649],[429,620],[454,582],[459,561],[456,527],[438,482],[422,463],[388,438],[335,423]],[[443,602],[469,662],[485,676],[510,683],[548,679],[581,665],[605,646],[616,628],[623,600],[619,576],[605,537],[584,499],[559,470],[523,441],[482,425],[522,422],[568,410],[600,394],[626,370],[633,352],[631,335],[614,296],[589,258]],[[640,587],[640,634],[646,651],[675,678],[714,689],[761,690],[809,680],[837,662],[860,631],[864,617],[862,590],[832,518],[773,436],[720,386]]],"ರ":[[[537,432],[479,427],[415,454],[383,480],[345,530],[323,582],[319,628],[330,675],[354,714],[394,753],[434,776],[467,785],[517,787],[604,769],[658,746],[693,722],[730,680],[743,639],[732,596],[701,550],[649,506],[604,483],[546,466],[356,435],[328,436],[391,430],[540,433],[628,428],[675,419],[709,400],[726,372],[727,338],[713,254],[688,175]]],"ಲ":[[[322,441],[335,458],[354,472],[381,478],[408,474],[446,452],[469,431],[488,396],[494,368],[493,346],[486,331],[460,304],[435,295],[409,292],[359,295],[319,307],[281,329],[245,363],[216,404],[197,444],[193,464],[193,502],[202,548],[232,608],[274,657],[304,684],[362,717],[401,731],[463,744],[507,747],[549,743],[645,717],[694,694],[733,662],[763,612],[771,570],[762,488],[744,424],[711,354],[690,326],[667,309]]],"ವ":[[[413,619],[370,581],[335,573],[284,580],[255,598],[242,612],[220,651],[217,696],[243,747],[261,767],[289,787],[329,804],[359,810],[405,800],[461,769],[483,750],[511,707],[514,686],[584,785],[604,807],[629,825],[655,832],[692,829],[717,820],[747,795],[772,757],[786,712],[791,669],[789,624],[781,591],[758,543],[733,510],[702,483],[619,438],[536,412],[271,397],[207,400],[185,406],[210,414],[302,422],[473,413],[645,422],[685,419],[735,407],[774,386],[788,369],[793,352],[792,285],[767,197]]],"ಶ":[[[377,518],[343,502],[348,476],[382,439],[430,418],[467,413],[539,417],[590,430],[629,449],[651,466],[678,497],[700,540],[711,586],[713,638],[708,668],[692,697],[665,724],[623,760],[593,778],[545,798],[505,808],[462,813],[416,808],[377,791],[348,769],[329,742],[323,717],[326,683],[342,648],[371,619],[417,585],[523,532],[538,520],[556,499],[561,463],[557,445],[543,429],[480,405],[405,398],[312,407],[563,412],[670,407],[716,396],[727,388],[735,372],[735,325],[722,274],[691,205]]],"ಷ":[[[378,612],[369,586],[358,570],[326,552],[305,548],[291,548],[268,559],[248,587],[240,607],[232,638],[231,671],[244,725],[268,764],[283,778],[310,792],[339,799],[386,800],[414,793],[451,775],[476,757],[500,730],[509,701],[503,678],[553,737],[606,770],[656,772],[718,759],[750,741],[786,701],[800,660],[797,620],[774,565],[722,495],[694,481],[676,480],[668,485]],[[512,439],[479,447],[468,454],[454,470],[448,492],[451,520],[459,538],[483,554],[511,560],[538,560],[562,550],[575,535],[578,512],[556,480],[507,440],[464,425],[384,413],[327,407],[267,407],[319,404],[414,411],[612,411],[671,405],[724,393],[742,385],[757,371],[768,350],[772,322],[766,276],[734,207]],[[647,624],[714,740],[790,846]]],"ಸ":[[[295,756],[274,731],[268,713],[268,674],[278,634],[287,616],[307,598],[329,589],[364,588],[402,601],[463,643],[515,694],[586,775],[611,795],[649,804],[697,792],[723,775],[738,758],[760,719],[767,692],[765,656],[749,609],[729,573],[709,558]],[[487,463],[447,476],[437,484],[434,496],[442,523],[455,543],[470,555],[494,563],[532,561],[556,551],[571,537],[586,512],[590,497],[586,479],[569,459],[546,443],[511,430],[473,424],[276,427],[240,422],[350,439],[390,440],[485,430],[623,428],[719,413],[746,389],[755,364],[758,327],[752,287],[715,198]]],"ಹ":[[[452,500],[444,529],[437,538],[282,565],[261,574],[224,605],[199,646],[193,680],[200,733],[220,766],[251,792],[295,814],[333,820],[382,807],[425,776],[459,735],[493,670],[519,588],[535,564],[583,542],[632,535],[659,536],[691,547],[722,569],[744,598],[760,633],[770,686],[771,745],[760,782],[740,811],[703,832],[661,839],[629,836],[583,816],[547,774],[527,737],[483,603],[469,574],[451,556],[393,520],[351,499],[296,483],[248,479],[154,483],[351,483],[449,476],[672,445],[731,428],[754,413],[775,388],[794,338],[796,319],[789,269],[761,207]]],"ಳ":[[[325,528],[406,523],[455,499],[491,465],[511,435],[511,422],[493,401],[452,371],[411,359],[367,361],[325,378],[287,410],[259,450],[244,506],[248,553],[262,582],[287,610],[318,633],[344,644],[400,657],[562,670],[601,679],[630,694],[658,725],[666,751],[653,785],[625,817],[593,835],[566,842],[517,844],[480,836],[436,810],[425,776],[427,755],[436,727],[453,696],[468,678],[502,656],[573,630],[712,608],[739,590],[756,569],[760,540],[753,510],[729,468],[694,433],[664,412],[622,396],[588,390],[609,377],[729,332],[746,317],[747,289],[714,207],[716,203]]],"೦":[[[568,228],[527,207],[484,200],[443,203],[390,219],[354,241],[307,283],[272,329],[251,367],[236,407],[225,494],[236,567],[253,618],[276,657],[330,722],[376,755],[407,769],[444,777],[505,779],[546,774],[606,755],[646,726],[680,686],[701,644],[717,591],[725,530],[719,453],[698,378],[678,331],[656,297],[630,273],[554,224],[514,210]]],"೧":[[[388,731],[353,719],[330,698],[306,656],[289,610],[281,572],[278,504],[294,419],[317,366],[348,316],[374,284],[404,258],[446,232],[493,213],[540,205],[577,208],[605,215],[635,231],[685,282],[717,338],[738,413],[739,492],[726,569],[702,648],[670,729],[662,773]]],"೨":[[[578,365],[557,394],[544,404],[524,410],[486,412],[451,398],[424,353],[423,301],[442,265],[484,231],[537,212],[596,212],[637,230],[690,280],[722,336],[743,416],[752,546],[741,606],[725,635],[705,658],[658,694],[614,716],[390,767],[326,773],[188,754]]],"೩":[[[423,338],[405,359],[391,368],[358,378],[308,375],[287,363],[272,331],[268,285],[287,247],[314,226],[346,212],[382,204],[417,200],[456,202],[504,216],[526,231],[552,263],[570,300],[592,367],[600,432],[595,506],[586,543],[565,597],[503,703],[471,736],[441,757],[390,777],[336,786],[291,783],[266,773],[246,757],[230,721],[226,681],[235,635],[252,597],[272,573],[297,558],[335,546],[374,544],[438,559],[490,589],[537,631],[641,749],[687,784],[731,791],[759,782],[785,766]]],"೪":[[[356,374],[391,383],[416,383],[438,377],[458,364],[488,331],[511,290],[512,266],[502,243],[478,213],[454,196],[427,186],[409,184],[380,190],[326,221],[278,275],[251,324],[235,396],[242,454],[257,492],[278,524],[327,568],[373,590],[429,608],[548,623],[574,630],[602,644],[645,677],[678,718],[689,757],[674,785],[631,820],[571,838],[532,837],[470,822],[429,798],[406,776],[392,755],[387,724],[396,694],[433,655],[491,623],[596,583],[630,565],[660,542],[695,492],[707,462],[712,429],[710,377],[685,267],[662,217]]],"೫":[[[319,394],[273,373],[255,358],[243,338],[235,293],[245,267],[275,225],[304,203],[327,193],[357,188],[389,190],[419,200],[441,216],[471,272],[488,333],[502,418],[513,537],[515,618],[511,655],[498,699],[471,746],[446,774],[407,803],[360,817],[317,813],[278,792],[260,772],[241,735],[235,694],[243,636],[254,610],[276,575],[294,558],[323,536],[383,503],[409,492],[463,479],[627,452],[659,440],[701,411],[734,367],[743,345],[749,311],[740,246],[724,211],[712,196],[682,170],[659,158],[644,155],[622,161],[595,188],[577,229],[569,266],[567,294],[574,356],[669,665],[672,702],[668,720],[654,750],[644,761]]],"೬":[[[317,207],[339,208],[358,219],[376,246],[385,269],[392,307],[392,338],[383,440],[384,482],[395,523],[418,561],[450,583],[480,596],[517,602],[542,599],[588,578],[609,553],[617,528],[613,490],[594,448],[571,419],[537,395],[493,394],[433,414],[408,427],[362,463],[332,497],[282,585],[274,628],[277,650],[293,688],[317,720],[350,753],[414,794],[478,809],[564,804],[725,770],[826,762]]],"೭":[[[360,398],[318,341],[314,311],[324,273],[343,244],[391,204],[426,190],[462,184],[486,184],[519,192],[552,212],[576,235],[599,266],[617,302],[631,359],[631,394],[623,423],[610,446],[566,483],[505,511],[376,552],[336,578],[305,621],[278,694],[278,736],[292,762],[325,785],[359,799],[456,817],[734,820],[781,816],[815,806]]],"೮":[[[370,404],[434,389],[480,351],[512,307],[524,281],[525,257],[511,228],[492,214],[465,205],[415,209],[369,235],[347,254],[317,292],[281,352],[267,386],[254,438],[252,490],[268,574],[294,635],[320,672],[365,711],[411,735],[460,749],[551,760],[608,757],[670,737],[703,717],[731,691],[754,648],[758,613],[755,590],[741,553],[640,355],[635,330],[639,293],[649,266],[666,239],[705,204],[769,175],[825,167]]],"೯":[[[773,210],[665,224],[516,213],[475,215],[436,224],[390,241],[333,277],[310,299],[278,347],[264,379],[257,410],[258,487],[274,527],[296,550],[314,561],[377,578],[439,578],[467,571],[511,550],[531,531],[539,516],[533,489],[501,459],[469,446],[435,448],[380,468],[330,505],[289,554],[264,593],[250,635],[249,671],[262,719],[279,744],[307,765],[337,777],[380,782],[428,781],[471,771]]]}/*END_TEACHER_DATA*/;
+  const teacherOf = ch => {
+    const raw = TEACHER[ch]; if (!raw) return null;
+    return raw.cache || (raw.cache = raw.map(s => s.map(([x, y]) => [x / 1000, y / 1000])));
+  };
+  const curTeacher = () => SETS[state.set].lang === "kn" ? teacherOf(cur()[0]) : null;
+  const curDemo = () => curTeacher() || demoOf(curGlyph());
+  // A stroke the child really drew (not a stray tap).
+  const realStrokes = () => state.strokes.filter(s => s.length > 1 && pathLen(s) > 0.03).length;
+  const guide = { covered: null, coveredCount: 0, fails: 0, buzzed: false, lastBuzz: 0,
+                  demo: null, looping: false, autoT: 0 };
+  const curGlyph = () => glyphInfo(cur()[0], GLYPH_FONT(state.set));
+  function resetProgress() { guide.covered = new Uint8Array(N * N); guide.coveredCount = 0; guide.liftWarned = false; }
+  function progress() { const G = curGlyph(); return G.skelLen ? guide.coveredCount / G.skelLen : 0; }
+
+  function addPoint(p) {
+    if (state.mode === "trace") {
+      const G = curGlyph(), R = RULES.trace;
+      if (!guide.covered) resetProgress();
+      const x = p[0] * N, y = p[1] * N;
+      const xi = Math.min(N - 1, Math.max(0, Math.floor(x))), yi = Math.min(N - 1, Math.max(0, Math.floor(y)));
+      if (G.skelDist[yi * N + xi] > R.onTrack * 1.3) {
+        p.push(1);
+        const now = Date.now();
+        if (!guide.buzzed && now - guide.lastBuzz > 700) { navigator.vibrate?.(25); guide.lastBuzz = now; }
+        guide.buzzed = true;
+      } else guide.buzzed = false;
+      const r = R.cover, rr = Math.ceil(r);
+      for (let dy = -rr; dy <= rr; dy++) for (let dx = -rr; dx <= rr; dx++) {
+        const X = xi + dx, Y = yi + dy;
+        if (X < 0 || Y < 0 || X >= N || Y >= N || dx * dx + dy * dy > r * r) continue;
+        const i = Y * N + X;
+        if (G.skel[i] && !guide.covered[i]) { guide.covered[i] = 1; guide.coveredCount++; }
+      }
+    }
+    state.drawing.push(p);
+  }
+
+  const pathLen = p => p.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
+  // Points every `step` along a path (recorded strokes are simplified to few points).
+  function resample(p, step) {
+    const out = [p[0]];
+    for (let i = 1; i < p.length; i++) {
+      const [x0, y0] = p[i - 1], [x1, y1] = p[i], d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / step);
+      for (let k = 1; k <= n; k++) out.push([x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n]);
+    }
+    return out;
+  }
+  function demoPaths(G) {
+    const total = G.paths.reduce((s, p) => s + p.length, 0);
+    return G.paths
+      .filter(p => p.length >= Math.max(4, total * 0.04))          // drop tiny skeleton spurs
+      .map(p => p.map((_, i) => {                                   // smooth pixel steps
+        let sx = 0, sy = 0, n = 0;
+        for (let k = Math.max(0, i - 3); k <= Math.min(p.length - 1, i + 3); k++) { sx += p[k][0]; sy += p[k][1]; n++; }
+        return [sx / n, sy / n];
+      }))
+      .map(p => { const a = p[0], b = p[p.length - 1];              // start at the upper-left end
+        return b[0] + b[1] * 0.5 < a[0] + a[1] * 0.5 ? p.slice().reverse() : p; })
+      .sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1]);       // left part first
+  }
+  const demoOf = G => G.demo || (G.demo = demoPaths(G));
+
+  function drawPencil(ctx, x, y) {
+    const sz = S * 0.11;
+    ctx.save(); ctx.font = `${sz}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;
+    ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    ctx.fillText("✏️", x - sz * 0.08, y + sz * 0.12); ctx.restore();
+  }
+
+  function playDemo() {
+    stopDemo();
+    const paths = curDemo().map(p => resample(p, 0.005));   // even spacing = steady pencil
+    if (!paths.length) return;
+    const lens = paths.map(pathLen), total = lens.reduce((a, b) => a + b, 0);
+    const dur = Math.min(5000, Math.max(1600, total / 0.55 * 1000)), PAUSE = 260;
+    if (state.mode === "write") { state.peekUntil = Infinity; draw(); }   // show the letter while demonstrating
+    const t0 = performance.now(), d = { raf: 0 };
+    guide.demo = d;
+    const frame = now => {
+      if (guide.demo !== d) return;
+      let t = now - t0;
+      gctx.clearRect(0, 0, S, S);
+      gctx.save(); gctx.strokeStyle = "rgba(28, 126, 214, 0.55)"; gctx.lineWidth = S * 0.05;
+      gctx.lineCap = gctx.lineJoin = "round";
+      let tip = null;
+      for (let k = 0; k < paths.length; k++) {
+        const pdur = lens[k] / total * dur, p = paths[k];
+        const f = Math.max(0, Math.min(1, t / pdur));
+        const upto = Math.max(1, Math.round(f * (p.length - 1)));
+        gctx.beginPath(); gctx.moveTo(p[0][0] * S, p[0][1] * S);
+        for (let i = 1; i <= upto; i++) gctx.lineTo(p[i][0] * S, p[i][1] * S);
+        gctx.stroke();
+        tip = p[upto];
+        t -= pdur + PAUSE;
+        if (t < 0) break;
+      }
+      gctx.restore();
+      if (tip) drawPencil(gctx, tip[0] * S, tip[1] * S);
+      if (t < 600) d.raf = requestAnimationFrame(frame);
+      else { stopDemo(); }
+    };
+    d.raf = requestAnimationFrame(frame);
+  }
+  function stopDemo() {
+    if (!guide.demo) return;
+    cancelAnimationFrame(guide.demo.raf); guide.demo = null;
+    gctx.clearRect(0, 0, S, S);
+    if (state.peekUntil === Infinity) { state.peekUntil = Date.now() + 400; draw(); setTimeout(draw, 450); }
+  }
+
+  // Idle loop: pulsing start dot + arrow at the next part still to trace.
+  function startGuideLoop() {
+    if (guide.looping) return;
+    guide.looping = true;
+    const tick = now => {
+      if (!guide.looping) return;
+      if (!guide.demo) drawStartDot(now);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  function drawStartDot(now) {
+    gctx.clearRect(0, 0, S, S);
+    if (state.mode !== "trace" || state.drawing) return;
+    const paths = curDemo();
+    // Next stroke = the first one not yet mostly traced. Recorded strokes sit near,
+    // not exactly on, the centre line, so look a few cells around each point.
+    const near = (x, y) => {
+      const xi = Math.floor(x * N), yi = Math.floor(y * N);
+      for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+        const X = xi + dx, Y = yi + dy;
+        if (X >= 0 && Y >= 0 && X < N && Y < N && guide.covered?.[Y * N + X]) return true;
+      }
+      return false;
+    };
+    const next = paths.find(p => {
+      const pts = resample(p, 0.02);
+      return pts.filter(([x, y]) => near(x, y)).length < pts.length * 0.6;
+    });
+    if (!next) return;
+    const [x, y] = next[0], X = x * S, Y = y * S, pulse = 1 + 0.25 * Math.sin(now / 220);
+    gctx.save();
+    gctx.fillStyle = "rgba(47, 158, 68, 0.25)";
+    gctx.beginPath(); gctx.arc(X, Y, S * 0.045 * pulse, 0, 7); gctx.fill();
+    gctx.fillStyle = "#2f9e44";
+    gctx.beginPath(); gctx.arc(X, Y, S * 0.022, 0, 7); gctx.fill();
+    // Arrow pointing the way to go.
+    const along = resample(next, 0.01), a = along[Math.min(along.length - 1, 6)], ang = Math.atan2((a[1] - y), (a[0] - x));
+    const L = S * 0.075, ax = X + Math.cos(ang) * L, ay = Y + Math.sin(ang) * L, h = S * 0.022;
+    gctx.strokeStyle = "#2f9e44"; gctx.lineWidth = S * 0.01; gctx.lineCap = "round";
+    gctx.beginPath(); gctx.moveTo(X + Math.cos(ang) * S * 0.03, Y + Math.sin(ang) * S * 0.03); gctx.lineTo(ax, ay);
+    gctx.moveTo(ax, ay); gctx.lineTo(ax - Math.cos(ang - .5) * h, ay - Math.sin(ang - .5) * h);
+    gctx.moveTo(ax, ay); gctx.lineTo(ax - Math.cos(ang + .5) * h, ay - Math.sin(ang + .5) * h);
+    gctx.stroke(); gctx.restore();
+  }
+
+  function setResult(n, text, bad) {
+    $("stars").innerHTML = n == null ? "" :
+      [0, 1, 2].map(i => `<span class="${i < n ? "" : "off"}">⭐</span>`).join("");
+    $("msg").textContent = text; $("msg").classList.toggle("bad", !!bad);
+  }
+
+  const liftMsg = n => n === 1 ? t("lift") : t("liftN").replace("{n}", n);
+  function check() {
+    const r = score();
+    if (!r) { setResult(null, t("empty"), true); return; }
+    // Lifting the finger more often than the teacher did costs one star (never more),
+    // but only once the shape itself is good; a poor shape gets the shape tip first.
+    const T = curTeacher();
+    if (T && r.stars >= 2 && r.reason !== "scribble" && realStrokes() > T.length) { r.stars = 2; r.reason = "lift"; }
+    let msg = [t("s0"), t("s1"), t("s2"), t("s3")][r.stars];
+    if (r.reason === "lift") msg += " " + liftMsg(T.length);
+    else if (r.stars < 3 && r.reason) {
+      // In Write mode there is no dotted line, so "off track" means "wrong shape".
+      const why = r.reason === "offtrack" && state.mode === "write" ? "offshape" : r.reason;
+      // Praise only a genuinely good try (2★); otherwise just say what to fix.
+      msg = r.stars === 2 && why !== "scribble" ? msg + " " + t(why) : t(why);
+    } else if (r.stars === 3 && state.mode === "trace") msg += " " + t("nowWrite");
+    setResult(r.stars, msg, r.stars === 0);
+    // Two misses in a row: show the way again instead of letting frustration build.
+    if (r.stars === 0) { if (++guide.fails >= 2) { guide.fails = 0; setTimeout(() => { state.strokes = []; resetProgress(); draw(); playDemo(); }, 1200); } }
+    else guide.fails = 0;
+    if (r.stars) {
+      const k = keyOf(state.set, cur()[0]);
+      state.best[k] = Math.max(state.best[k] || 0, r.stars); persist();
+      if (r.stars === 3) confetti();
+    }
+  }
+
+  // ---------- Speech ----------
+  let voices = [];
+  const loadVoices = () => { voices = speechSynthesis.getVoices(); };
+  if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  function speak() {
+    if (!("speechSynthesis" in window)) return;
+    const [ch, , word] = cur(), lang = SETS[state.set].lang;
+    const want = lang === "kn" ? "kn" : "en";
+    const v = voices.find(v => v.lang.toLowerCase().startsWith(want));
+    if (lang === "kn" && !v) { toast(t("noVoice")); return; }
+    speechSynthesis.cancel();
+    const say = word && !SETS[state.set].sayLetterOnly ? `${ch}. ${word}` : ch;
+    const u = new SpeechSynthesisUtterance(say);
+    u.lang = lang === "kn" ? "kn-IN" : "en-IN"; if (v) u.voice = v; u.rate = 0.8;
+    speechSynthesis.speak(u);
+  }
+
+  // ---------- Effects ----------
+  function toast(text) {
+    const el = $("toast"); el.textContent = text; el.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+  function confetti() {
+    const colors = ["#e8590c", "#2b8a3e", "#1c7ed6", "#f08c00", "#d6336c"];
+    const ps = Array.from({ length: 70 }, () => ({
+      x: S / 2, y: S / 2, vx: (Math.random() - .5) * 9, vy: -Math.random() * 9 - 2,
+      r: 3 + Math.random() * 4, c: colors[(Math.random() * colors.length) | 0], life: 60 + Math.random() * 30
+    }));
+    (function tick() {
+      fctx.clearRect(0, 0, S, S);
+      let alive = 0;
+      for (const p of ps) {
+        if (p.life-- <= 0) continue; alive++;
+        p.vy += .3; p.x += p.vx; p.y += p.vy;
+        fctx.fillStyle = p.c; fctx.fillRect(p.x, p.y, p.r, p.r);
+      }
+      if (alive) requestAnimationFrame(tick); else fctx.clearRect(0, 0, S, S);
+    })();
+  }
+
+  // ---------- Wiring ----------
+  $("langBtn").onclick = () => { state.ui = state.ui === "kn" ? "en" : "kn"; persist(); applyLang(); };
+  $("back").onclick = closeLetter;
+  $("speak").onclick = speak;
+  document.querySelectorAll(".mode").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  $("clear").onclick = () => { stopDemo(); state.strokes = []; resetProgress(); setResult(null, ""); draw(); };
+  $("check").onclick = () => { clearTimeout(guide.autoT); check(); };
+  $("show").onclick = () => { state.strokes = []; resetProgress(); setResult(null, ""); draw(); playDemo(); };
+  $("next").onclick = () => openLetter((state.idx + 1) % SETS[state.set].items.length);
+  window.addEventListener("resize", () => { if (!$("practice").classList.contains("hidden")) resize(); });
+
+  applyLang(); renderGrid();
+  // Redraw once web fonts arrive so glyph layout uses the right metrics.
+  if (document.fonts) document.fonts.ready.then(() => { renderGrid(); draw(); });
+
+  // Exposed for testing only.
+  window.__akshara = { state, score, SETS, N, guide, progress, playDemo, curTeacher, curDemo, realStrokes, check,
+    glyph: (set, ch) => { const g = glyphInfo(ch, GLYPH_FONT(set));
+      return { paths: g.paths, box: g.box && { x0: g.box.x0 / N, y0: g.box.y0 / N, x1: g.box.x1 / N, y1: g.box.y1 / N } }; } };
+})();
+</script>
+</body>
+</html>
